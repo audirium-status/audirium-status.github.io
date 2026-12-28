@@ -1,0 +1,222 @@
+[
+ {
+  "nr": 1,
+  "titel": "Audirium is niet bereikbaar",
+  "soort": "storing",
+  "onderdelen": "*",
+  "stadia": {
+   "eerste": {
+    "nl": "Audirium is sinds [tijd] niet bereikbaar. We werken aan herstel. Volgende update uiterlijk [volgende update].",
+    "en": "Audirium has been unavailable since [time]. We are working to restore it. Next update by [next update]."
+   },
+   "update": {
+    "nl": "Herstel loopt. Weer beschikbaar: [werkt]. Nog niet: [werkt niet]. Volgende update uiterlijk [volgende update].",
+    "en": "Restore in progress. Available again: [what works]. Not yet: [what does not work]. Next update by [next update]."
+   },
+   "hersteld": {
+    "nl": "Opgelost. Audirium werkt weer sinds [hersteltijd].",
+    "en": "Resolved. Audirium has been available again since [restore time]."
+   }
+  }
+ },
+ {
+  "nr": 2,
+  "titel": "Storing na een wijziging",
+  "soort": "storing",
+  "onderdelen": "login,werk",
+  "stadia": {
+   "eerste": {
+    "nl": "Sinds [tijd] een storing na een wijziging. We draaien die terug. Volgende update uiterlijk [volgende update].",
+    "en": "Disruption since [time] after a change on our side. We are rolling it back. Next update by [next update]."
+   },
+   "update": {
+    "nl": "Weer beschikbaar: [werkt]. Nog niet: [werkt niet]. Volgende update uiterlijk [volgende update].",
+    "en": "Available again: [what works]. Not yet: [what does not work]. Next update by [next update]."
+   },
+   "hersteld": {
+    "nl": "Opgelost sinds [hersteltijd].",
+    "en": "Resolved since [restore time]."
+   }
+  }
+ },
+ {
+  "nr": 3,
+  "titel": "Storing met een langere hersteltijd",
+  "soort": "storing",
+  "onderdelen": "",
+  "stadia": {
+   "eerste": {
+    "nl": "Storing sinds [tijd]. Herstel kan [termijn] duren. Volgende update uiterlijk [volgende update].",
+    "en": "Disruption since [time]. Recovery may take [timeframe]. Next update by [next update]."
+   },
+   "update": {
+    "nl": "Beschikbaar: [werkt]. Nog niet: [werkt niet]. Volgende update uiterlijk [volgende update].",
+    "en": "Available: [what works]. Not yet: [what does not work]. Next update by [next update]."
+   },
+   "hersteld": {
+    "nl": "Opgelost sinds [hersteltijd].",
+    "en": "Resolved since [restore time]."
+   }
+  }
+ },
+ {
+  "nr": 4,
+  "titel": "Niet inloggen via ons webadres",
+  "soort": "storing",
+  "onderdelen": "login",
+  "stadia": {
+   "eerste": {
+    "nl": "Log niet in via audirium.net en klik niet op links daarheen. Volgende update uiterlijk [volgende update].",
+    "en": "Do not log in via audirium.net or click links to it. Next update by [next update]."
+   },
+   "update": {
+    "nl": "Nog niet inloggen. Volgende update uiterlijk [volgende update].",
+    "en": "Do not log in yet. Next update by [next update]."
+   },
+   "hersteld": {
+    "nl": "Opgelost sinds [hersteltijd]. Ingelogd tijdens de storing? Wijzig je wachtwoord.",
+    "en": "Resolved since [restore time]. Logged in during the incident? Change your password."
+   }
+  }
+ },
+ {
+  "nr": 5,
+  "titel": "Bestanden in de kluis tijdelijk niet beschikbaar",
+  "soort": "storing",
+  "onderdelen": "kluis",
+  "stadia": {
+   "eerste": {
+    "nl": "Bestandskluis sinds [tijd] niet beschikbaar; de rest werkt. Volgende update uiterlijk [volgende update].",
+    "en": "File vault unavailable since [time]; everything else works. Next update by [next update]."
+   },
+   "update": {
+    "nl": "Herstel van de bestandskluis loopt. Volgende update uiterlijk [volgende update].",
+    "en": "Restoring the file vault. Next update by [next update]."
+   },
+   "hersteld": {
+    "nl": "Bestandskluis werkt weer sinds [hersteltijd].",
+    "en": "File vault available again since [restore time]."
+   }
+  }
+ },
+ {
+  "nr": 7,
+  "titel": "Tijdelijk alleen lezen",
+  "soort": "onderhoud",
+  "onderdelen": "werk,kluis",
+  "stadia": {
+   "eerste": {
+    "nl": "Invoeren en wijzigen tijdelijk niet mogelijk. Volgende update uiterlijk [volgende update].",
+    "en": "Entering and changing data is temporarily not possible. Next update by [next update]."
+   },
+   "update": {
+    "nl": "Controle van de gegevens loopt. Nog niets invoeren. Volgende update uiterlijk [volgende update].",
+    "en": "Checking the data. Please do not enter anything yet. Next update by [next update]."
+   },
+   "hersteld": {
+    "nl": "Opgelost sinds [hersteltijd]. Controleer invoer van na [herstelpunt].",
+    "en": "Resolved since [restore time]. Please check entries made after [restore point]."
+   }
+  }
+ },
+ {
+  "nr": 8,
+  "titel": "Uit voorzorg dicht",
+  "soort": "storing",
+  "onderdelen": "*",
+  "stadia": {
+   "eerste": {
+    "nl": "Beveiligingsincident. Audirium is uit voorzorg dicht. Volgende update uiterlijk [volgende update].",
+    "en": "Security incident. Audirium is closed as a precaution. Next update by [next update]."
+   },
+   "update": {
+    "nl": "Onderzoek en herstel lopen. Beschikbaar: [werkt]. Volgende update uiterlijk [volgende update].",
+    "en": "Investigation and recovery in progress. Available: [what works]. Next update by [next update]."
+   },
+   "hersteld": {
+    "nl": "Audirium is weer beschikbaar sinds [hersteltijd]. Kies een nieuw wachtwoord.",
+    "en": "Audirium has been available again since [restore time]. Please choose a new password."
+   }
+  }
+ },
+ {
+  "nr": 9,
+  "titel": "AI-functies uit voorzorg uit",
+  "soort": "storing",
+  "onderdelen": "ai",
+  "stadia": {
+   "eerste": {
+    "nl": "AI-functies uit voorzorg uit; de rest werkt. Volgende update uiterlijk [volgende update].",
+    "en": "AI features switched off as a precaution; everything else works. Next update by [next update]."
+   },
+   "update": {
+    "nl": "Onderzoek loopt; AI-functies nog uit. Volgende update uiterlijk [volgende update].",
+    "en": "Investigation ongoing; AI features still off. Next update by [next update]."
+   },
+   "hersteld": {
+    "nl": "AI-functies werken weer sinds [hersteltijd].",
+    "en": "AI features available again since [restore time]."
+   }
+  }
+ },
+ {
+  "nr": 10,
+  "titel": "AI-functies tijdelijk niet beschikbaar",
+  "soort": "storing",
+  "onderdelen": "ai",
+  "stadia": {
+   "eerste": {
+    "nl": "AI-functies sinds [tijd] niet beschikbaar; de rest werkt. Volgende update uiterlijk [volgende update].",
+    "en": "AI features unavailable since [time]; everything else works. Next update by [next update]."
+   },
+   "update": {
+    "nl": "AI-functies nog niet beschikbaar. Volgende update uiterlijk [volgende update].",
+    "en": "AI features still unavailable. Next update by [next update]."
+   },
+   "hersteld": {
+    "nl": "AI-functies werken weer sinds [hersteltijd].",
+    "en": "AI features working again since [restore time]."
+   }
+  }
+ },
+ {
+  "nr": 11,
+  "titel": "Storing bij een externe leverancier",
+  "soort": "storing",
+  "onderdelen": "",
+  "stadia": {
+   "eerste": {
+    "nl": "Sinds [tijd] door een storing bij een leverancier niet beschikbaar: [werkt niet]. Volgende update uiterlijk [volgende update].",
+    "en": "Unavailable since [time] due to a supplier disruption: [what does not work]. Next update by [next update]."
+   },
+   "update": {
+    "nl": "Storing bij leverancier houdt aan. Volgende update uiterlijk [volgende update].",
+    "en": "Supplier disruption continues. Next update by [next update]."
+   },
+   "hersteld": {
+    "nl": "Opgelost sinds [hersteltijd].",
+    "en": "Resolved since [restore time]."
+   }
+  }
+ },
+ {
+  "nr": 12,
+  "titel": "Gepland onderhoud",
+  "soort": "onderhoud",
+  "onderdelen": "*",
+  "stadia": {
+   "eerste": {
+    "nl": "Onderhoud op [datum] van [tijd] tot ongeveer [hersteltijd].",
+    "en": "Maintenance on [date] from [time] until around [restore time]."
+   },
+   "update": {
+    "nl": "Onderhoud loopt uit tot ongeveer [hersteltijd].",
+    "en": "Maintenance running over until around [restore time]."
+   },
+   "hersteld": {
+    "nl": "Onderhoud afgerond om [hersteltijd].",
+    "en": "Maintenance completed at [restore time]."
+   }
+  }
+ }
+]

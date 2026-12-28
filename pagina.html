@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audirium status</title><style>:root{--bg:#f6f7f9;--vlak:#fff;--tekst:#1b2330;--zacht:#5d6878;--rand:#dde1e8;--acc:#2455c3;--ok:#1d7a46;--storing:#b3261e;--onderhoud:#9a6200}
+@media(prefers-color-scheme:dark){:root{--bg:#10141b;--vlak:#181e28;--tekst:#e6e9ef;--zacht:#9aa4b5;--rand:#2b3442;--acc:#86a8ff;--ok:#5fcf8e;--storing:#ff8a80;--onderhoud:#f0b65a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tekst);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.55}
+main{max-width:70rem;margin:0 auto;padding:2rem 1.25rem 4rem}h1{font-size:1.6rem;margin:0 0 .25rem}h2{font-size:1.2rem;margin:0 0 .25rem}h3{font-size:1rem;margin:1.25rem 0 .5rem}
+a{color:var(--acc)}.meta{color:var(--zacht);font-size:.875rem;margin:0}
+section{background:var(--vlak);border:.0625rem solid var(--rand);border-radius:.75rem;padding:1.25rem;margin-top:1.25rem}
+button{font:inherit;font-size:.875rem;background:var(--vlak);color:var(--acc);border:.0625rem solid var(--rand);border-radius:.5rem;padding:.3rem .75rem;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{text-align:left;vertical-align:top;padding:.4rem .6rem;border-bottom:.0625rem solid var(--rand)}.kop{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.totaal{font-size:1.15rem;font-weight:600}ul{list-style:none;margin:0;padding:0}.comp{display:flex;justify-content:space-between;gap:1rem;padding:.6rem 0;border-bottom:.0625rem solid var(--rand)}.comp:last-child{border:0}
+.staat{font-weight:600;white-space:nowrap}.staat::before{content:'';display:inline-block;width:.6rem;height:.6rem;border-radius:50%;margin-right:.45rem;background:currentColor}
+.ok{color:var(--ok)}.storing{color:var(--storing)}.onderhoud{color:var(--onderhoud)}.onbekend{color:var(--zacht)}.bericht{padding:.75rem 0;border-bottom:.0625rem solid var(--rand)}.bericht:last-child{border:0}.bericht p{margin:.2rem 0 0}
+.waarschuwing{border:.125rem solid var(--onderhoud);color:var(--onderhoud);font-weight:600}</style></head><body><main>
+<div class="kop"><h1>Audirium status</h1><button type="button" id="taalknop">English</button></div>
+<div id="inhoud"></div>
+<noscript>__NOSCRIPT__</noscript>
+<!-- Dit bestand wordt gebouwd; niet met de hand aanpassen. -->
+<script type="application/json" id="stand">__STAND__</script>
+</main><script>(function(){
+var W={nl:{ok:'Geen storing gemeld',bereikbaar:'Pagina bereikbaar',storing:'Storing',onderhoud:'Onderhoud',allesok:'Geen storingen gemeld',storingt:'Er is een storing',onderhoudt:'Er loopt onderhoud',bij:'Laatst bijgewerkt',ond:'Onderdelen',ber:'Berichten',geen:'Er zijn geen berichten.',fout:'De stand kan niet worden getoond. Neem contact met ons op.',tijdzone:'Nederlandse tijd',
+oud:'Let op: deze informatie is mogelijk verouderd. De volgende update had er al moeten zijn.',los:'Let op: deze pagina kon niet worden ververst. Wat je ziet kan verouderd zijn.',min:' minuten geleden',uur:' uur geleden',dag:' dagen geleden',nu:'zojuist',onbekend:'Onbekend',onbekendt:'Stand onbekend',controle:'Laatste automatische controle',zwijgt:'Onze automatische controle krijgt geen antwoord van Audirium.',stil:'Let op: de automatische controle is gestopt. Deze pagina zegt nu niet of Audirium werkt.'},
+en:{ok:'No disruption reported',bereikbaar:'Page reachable',storing:'Disruption',onderhoud:'Maintenance',allesok:'No disruptions reported',storingt:'There is a disruption',onderhoudt:'Maintenance in progress',bij:'Last updated',ond:'Components',ber:'Messages',geen:'There are no messages.',fout:'The status cannot be shown. Please contact us.',tijdzone:'Dutch time',
+oud:'Note: this information may be out of date. The next update is overdue.',los:'Note: this page could not be refreshed. What you see may be out of date.',min:' minutes ago',uur:' hours ago',dag:' days ago',nu:'just now',onbekend:'Unknown',onbekendt:'Status unknown',controle:'Last automatic check',zwijgt:'Our automatic check gets no response from Audirium.',stil:'Note: the automatic check has stopped. This page cannot tell whether Audirium is working.'}};
+var taal=/^nl/i.test(navigator.language||'nl')?'nl':'en';
+var tekst=document.getElementById('stand').textContent,gelukt=Date.now(),verschil=0;
+function nu(){return Date.now()+verschil}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function wanneer(iso){var w=W[taal],d=new Date(iso),m=Math.floor((nu()-d.getTime())/60000);
+var vast=d.toLocaleString(taal==='nl'?'nl-NL':'en-GB',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Amsterdam'});
+var geleden=m<2?w.nu:m<120?m+w.min:m<2880?Math.floor(m/60)+w.uur:Math.floor(m/1440)+w.dag;return vast+' ('+geleden+')'}
+function teken(){var w=W[taal],root=document.getElementById('inhoud');root.textContent='';document.documentElement.lang=taal;document.getElementById('taalknop').textContent=taal==='nl'?'English':'Nederlands';
+try{var d=JSON.parse(tekst);
+var s=d.onderdelen.map(function(o){if(!W.nl[o.staat])throw new Error('staat');return o.staat});var erg=s.indexOf('storing')>-1?'storing':s.indexOf('onderhoud')>-1?'onderhoud':'ok';
+var los=Date.now()-gelukt>180000,leeftijd=nu()-Date.parse(d.controle.tijd);
+// groen mag alleen met een verse, geslaagde controle; een tijd in de toekomst of een onleesbare tijd telt als niet vers
+var vers=leeftijd>-600000&&leeftijd<=d.controle.vers_min*60000,groen=vers&&!los&&d.controle.uitslag==='ok';
+if(los)root.appendChild(el('section','waarschuwing los',w.los));
+if(d.verwacht&&nu()>Date.parse(d.verwacht))root.appendChild(el('section','waarschuwing oud',w.oud));
+if(!vers)root.appendChild(el('section','waarschuwing stil',w.stil));else if(d.controle.uitslag!=='ok'&&erg==='ok')root.appendChild(el('section','waarschuwing zwijgt',w.zwijgt));
+var a=el('section');a.appendChild(el('div','totaal staat '+(erg==='ok'&&!groen?'onbekend':erg),erg==='ok'?(groen?w.allesok:w.onbekendt):erg==='storing'?w.storingt:w.onderhoudt));a.appendChild(el('p','meta',w.bij+': '+wanneer(d.bijgewerkt)+' · '+w.tijdzone));a.appendChild(el('p','meta',w.controle+': '+wanneer(d.controle.tijd)));root.appendChild(a);
+var c=el('section');c.appendChild(el('h2',null,w.ber));if(!d.berichten.length)c.appendChild(el('p','meta',w.geen));d.berichten.forEach(function(m){var x=el('div','bericht');x.appendChild(el('span','meta',wanneer(m.tijd)));var p=el('p',null,m[taal]||m.nl);if(!m[taal])p.lang='nl';x.appendChild(p);c.appendChild(x)});
+var b=el('section');b.appendChild(el('h2',null,w.ond));var u=el('ul');d.onderdelen.forEach(function(o){var li=el('li','comp');li.appendChild(el('span',null,o[taal]));var st=o.staat==='ok'&&!groen?'onbekend':o.staat;li.appendChild(el('span','staat '+st,st==='ok'&&o.gemeten?w.bereikbaar:w[st]));u.appendChild(li)});b.appendChild(u);
+root.appendChild(b);root.appendChild(c)}
+catch(e){root.textContent='';root.appendChild(el('section',null,w.fout))}}
+function ververs(){fetch(location.pathname,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('http');var dt=Date.parse(r.headers.get('Date'));if(dt)verschil=dt-Date.now();return r.text()}).then(function(h){
+var m=h.match(/<script type="application\/json" id="stand">([\s\S]*?)<\/script>/);if(!m)throw new Error('leeg');tekst=m[1];gelukt=Date.now();teken()}).catch(function(){teken()})}
+document.getElementById('taalknop').addEventListener('click',function(){taal=taal==='nl'?'en':'nl';teken()});
+teken();ververs();setInterval(ververs,60000)})();</script></body></html>

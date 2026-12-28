@@ -1,0 +1,153 @@
+name: Statuspagina
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"   # controle en pagina
+    - cron: "41 5 3 * *"           # maandelijks: planning wakker houden (GitHub zet haar na 60 stille dagen uit)
+  workflow_dispatch:
+    inputs:
+      doen:
+        description: "Eerst een voorbeeld, daarna plaatsen"
+        type: choice
+        required: true
+        options:
+          - "Voorbeeld (plaatst niets)"
+          - "Plaatsen"
+      wat:
+        description: "Wat wil je doen?"
+        type: choice
+        required: true
+        options:
+          - "Sjabloon: eerste melding"
+          - "Sjabloon: update"
+          - "Sjabloon: hersteld"
+          - "Eigen tekst: storing"
+          - "Eigen tekst: onderhoud (nu bezig)"
+          - "Eigen tekst: aankondiging"
+          - "Alles hersteld melden"
+          - "Eén bericht weghalen"
+          - "Alles weghalen"
+          - "Laatste wijziging terugdraaien"
+          - "Alleen verversen"
+      sjabloon:
+        description: "Sjabloon (alleen bij «Sjabloon: …»)"
+        type: choice
+        options:
+          - "Audirium is niet bereikbaar"
+          - "Storing na een wijziging"
+          - "Storing met een langere hersteltijd"
+          - "Niet inloggen via ons webadres"
+          - "Bestanden in de kluis tijdelijk niet beschikbaar"
+          - "Tijdelijk alleen lezen"
+          - "Uit voorzorg dicht"
+          - "AI-functies uit voorzorg uit"
+          - "AI-functies tijdelijk niet beschikbaar"
+          - "Storing bij een externe leverancier"
+          - "Gepland onderhoud"
+      onderdelen:
+        description: "Wat werkt niet? login, werk, kluis, ai, mail, betalen, web of * (leeg = volgens sjabloon; bij update/hersteld alleen wat daarvan openstaat)"
+        type: string
+      begin:
+        description: "Begonnen om, bijv. 14:30 (leeg = nu)"
+        type: string
+      volgende:
+        description: "Volgende update uiterlijk, bijv. 15:30 of +60"
+        type: string
+      hersteltijd:
+        description: "Hersteld om, bijv. 16:10 (leeg = nu)"
+        type: string
+      nl:
+        description: "Eigen tekst Nederlands"
+        type: string
+      en:
+        description: "Eigen tekst Engels (leeg = Nederlandse tekst tonen)"
+        type: string
+      aanvulling:
+        description: "Termijn, datum of herstelpunt («een dag / one day»); bij weghalen: het hoeveelste bericht van boven"
+        type: string
+
+permissions: {}
+
+jobs:
+  bericht:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write              # alleen voor de tak `stand`; main is dicht met een ruleset
+    concurrency:
+      group: stand
+      cancel-in-progress: false
+    outputs:
+      geplaatst: ${{ steps.verwerk.outputs.geplaatst }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: stand
+          path: stand
+      - name: Formulier verwerken
+        id: verwerk
+        env:
+          VERBODEN: ${{ secrets.VERBODEN }}
+        run: |
+          code=0
+          python3 -I statuspagina.py formulier stand/stand.json "$GITHUB_EVENT_PATH" >uitvoer.txt || code=$?
+          cat uitvoer.txt
+          cat uitvoer.txt >>"$GITHUB_STEP_SUMMARY"
+          if [ "$code" = 3 ]; then exit 0; fi
+          if [ "$code" != 0 ]; then exit "$code"; fi
+          bash bewaar.sh stand
+          echo "geplaatst=true" >>"$GITHUB_OUTPUT"
+
+  pagina:
+    needs: bericht
+    if: >-
+      !cancelled() && github.event.schedule != '41 5 3 * *' &&
+      (github.event_name == 'schedule' || needs.bericht.outputs.geplaatst == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:                   # een wachtende run mag vervallen: de volgende leest dezelfde, nieuwste stand
+      group: pagina
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.uit.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - run: python3 -I statuspagina.py meet meting.json
+      # de stand pas na de meting ophalen, zo laat mogelijk
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: stand
+          path: stand
+          persist-credentials: false
+      - run: |
+          mkdir web
+          python3 -I statuspagina.py bouw stand/stand.json meting.json web/index.html
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: web
+      - id: uit
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  wakker:
+    if: github.event.schedule == '41 5 3 * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/status.yml/enable"

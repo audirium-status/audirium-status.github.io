@@ -1,0 +1,8 @@
+{
+ "vers_min": 120,
+ "gemeten": ["login"],
+ "adressen": [
+  {"url": "https://audirium.net/", "bevat": "Audirium"},
+  {"url": "https://audirium.net/login/", "bevat": "Audirium"}
+ ]
+}
