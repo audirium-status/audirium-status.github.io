@@ -2,7 +2,7 @@ name: Statuspagina
 
 on:
   schedule:
-    - cron: "7,22,37,52 * * * *"   # controle en pagina
+    - cron: "8,23,38,53 * * * *"   # controle en pagina
     - cron: "41 5 3 * *"           # maandelijks: planning wakker houden (GitHub zet haar na 60 stille dagen uit)
   workflow_dispatch:
     inputs:
