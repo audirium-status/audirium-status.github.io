@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: "8,23,38,53 * * * *"   # controle en pagina
     - cron: "41 5 3 * *"           # maandelijks: planning wakker houden (GitHub zet haar na 60 stille dagen uit)
+  repository_dispatch:             # de vorige run start de volgende (job `volgende`); de planning is het vangnet
+    types: [klok]
   workflow_dispatch:
     inputs:
       doen:
@@ -107,7 +109,7 @@ jobs:
     needs: bericht
     if: >-
       !cancelled() && github.event.schedule != '41 5 3 * *' &&
-      (github.event_name == 'schedule' || needs.bericht.outputs.geplaatst == 'true')
+      (github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || needs.bericht.outputs.geplaatst == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -151,3 +153,36 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/status.yml/enable"
+
+  # GitHub start een planning soms uren te laat. Daarom start elke run die publiceert na een wachttijd zelf de volgende.
+  # De wachttijd (30 minuten) is de wait timer van environment `wachttijd`: dan wacht GitHub en houdt niets een runner bezet.
+  volgende:
+    needs: [bericht, pagina]
+    if: "!cancelled() && (github.event_name != 'workflow_dispatch' || needs.bericht.outputs.geplaatst == 'true')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write              # nodig voor repository_dispatch; main is dicht met een ruleset
+    environment:
+      name: wachttijd
+      deployment: false
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          begin=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+          # zonder ingestelde wachttijd zou dit blijven rondrazen: dan stoppen
+          if [ $(( $(date +%s) - $(date -d "$begin" +%s) )) -lt 900 ]; then
+            echo "::error::environment wachttijd heeft geen wait timer"
+            exit 1
+          fi
+          # is er al een nieuwere automatische run, dan gaat die verder: zo blijft er één reeks over
+          nieuwer=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/status.yml/runs?per_page=50" \
+            --jq "[.workflow_runs[] | select(.id > $GITHUB_RUN_ID and .event != \"workflow_dispatch\")] | length")
+          if [ "$nieuwer" != 0 ]; then echo "een nieuwere run gaat verder"; exit 0; fi
+          for poging in 1 2 3; do      # een hik bij GitHub mag de reeks niet breken
+            if gh api "repos/$GITHUB_REPOSITORY/dispatches" -f event_type=klok; then exit 0; fi
+            sleep $(( poging * 20 ))
+          done
+          exit 1
